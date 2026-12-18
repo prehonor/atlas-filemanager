@@ -42,7 +42,7 @@ jobs:
       - name: Validate package inputs and notices
         shell: pwsh
         run: |
-          python -c "import os,sys; sys.path.insert(0,'scripts'); from linux_release import validate_version; v=validate_version(os.environ['ATLAS_VERSION']); parts=v.split('-')[0].split('.'); assert all(int(x)<=65535 for x in parts), 'MSIX version exceeds 65535'; assert os.environ['ATLAS_EDITION'] in ('free','full'); open(os.environ['GITHUB_ENV'],'a').write('ATLAS_MSIX_VERSION='+'.'.join(parts)+'.0'+chr(10))"
+          python -c "import os,sys; sys.path.insert(0,'scripts'); from linux_release import validate_version; v=validate_version(os.environ['ATLAS_VERSION']); parts=v.split('-')[0].split('.'); assert all(int(x)<=65535 for x in parts), 'MSIX version exceeds 65535'; assert os.environ['ATLAS_EDITION'] == 'full'; open(os.environ['GITHUB_ENV'],'a').write('ATLAS_MSIX_VERSION='+'.'.join(parts)+'.0'+chr(10))"
           if ($LASTEXITCODE -ne 0) { throw 'Invalid package inputs' }
           if (-not $env:INPUT_SOURCE_URL) { $env:INPUT_SOURCE_URL = "https://github.com/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID" }
           "ATLAS_SOURCE_URL=$env:INPUT_SOURCE_URL" >> $env:GITHUB_ENV
@@ -81,12 +81,10 @@ jobs:
       - name: Build optimized binaries once
         shell: pwsh
         run: |
-          $features = @()
-          if ($env:ATLAS_EDITION -eq 'free') { $features = @('--features', 'free') }
           if ($env:REUSE_WINDOWS_RUN) {
             cargo build --release --locked -p atlas-search-service
           } else {
-            cargo build --release --locked -p atlas -p atlas-search-service -p atlas-cloud-extension -p atlas-icon-extension @features
+            cargo build --release --locked -p atlas -p atlas-search-service -p atlas-cloud-extension -p atlas-icon-extension
           }
           if ($LASTEXITCODE -ne 0) { throw 'Release build failed' }
           python -c "import os,subprocess; r=subprocess.run(['target/release/atlas.exe','--version'],capture_output=True,text=True,timeout=30,check=True); print(r.stdout); assert r.stdout.strip()=='Atlas '+os.environ['ATLAS_VERSION']"

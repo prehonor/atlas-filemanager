@@ -3,6 +3,16 @@
 # across clean builds, branch switches, and dependency rebuilds.
 # rustc-wrapper = "sccache"
 
+# Free speed-ups applied to every profile (dev + release).
+#   target-cpu=native  — enable AVX2/FMA/AVX-512 etc. supported by this CPU
+#   fuse-ld=lld        — rust-lld is 2–3× faster than the default linker
+#   merge-functions    — nightly-only: deduplicate identical function bodies
+rustflags = [
+    "-C", "target-cpu=native",
+    "-C", "link-arg=-fuse-ld=lld",
+    "-Z", "merge-functions",
+]
+
 [target.x86_64-pc-windows-msvc]
 # rust-lld ships with the Rust toolchain and is much faster than link.exe for
 # large debug builds. It does not change which code is compiled into the binary.
@@ -18,3 +28,17 @@ devperf = "run --features perf-log"
 # Explicit release aliases so final builds stay optimized and intentional.
 rel = "build --release"
 rellean = "build --release --no-default-features"
+
+[source."https://github.com/gpui-ce/gpui-ce"]
+git = "https://github.com/gpui-ce/gpui-ce"
+replace-with = "gpui-ce-vendor"
+
+[source.gpui-ce-vendor]
+directory = "vendor/gpui-ce"
+
+[source."https://github.com/longbridge/gpui-component"]
+git = "https://github.com/longbridge/gpui-component"
+replace-with = "gpui-component-vendor"
+
+[source.gpui-component-vendor]
+directory = "vendor/gpui-component-fork"

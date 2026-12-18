@@ -15,6 +15,7 @@
     {
       packages = forAll (pkgs: rec {
         atlas = pkgs.callPackage ./nix/package.nix { };
+        atlas-binary = pkgs.callPackage ./nix/package-binary.nix { };
         # For contributors, not for installing next to `atlas` (same bin/atlas): the perf-log frame-timing build
         # without LTO and with 16 codegen units, like the release-perf profile, so it also builds in far less
         # memory. Run: ATLAS_PERF=1 ATLAS_PERF_EVENTS=1 ATLAS_PERF_MS=4 GPUI_FRAME_LOG=0 atlas
@@ -34,9 +35,9 @@
           pkgs.mkShell {
             inputsFrom = [ atlas ];
             packages = [
-              pkgs.clippy
-              pkgs.rustfmt
-              pkgs.rust-analyzer
+              # pkgs.clippy
+              # pkgs.rustfmt
+              # pkgs.rust-analyzer
             ];
             LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath atlas.runtimeLibs;
           };

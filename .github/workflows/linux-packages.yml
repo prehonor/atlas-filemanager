@@ -8,7 +8,7 @@ on:
         required: true
       edition:
         type: string
-        default: free
+        default: full
       source-url:
         type: string
         default: ''
@@ -24,8 +24,8 @@ on:
       edition:
         description: Edition for this build
         type: choice
-        options: [free, full]
-        default: free
+        options: [full]
+        default: full
 
 permissions:
   contents: read
@@ -61,8 +61,8 @@ jobs:
         env:
           INPUT_VERSION: ${{ inputs.version }}
         run: |
-          if [ "$ATLAS_EDITION" != free ] && [ "$ATLAS_EDITION" != full ]; then
-            echo 'Edition must be free or full' >&2
+          if [ "$ATLAS_EDITION" != full ]; then
+            echo 'Edition must be full' >&2
             exit 1
           fi
           version="$INPUT_VERSION"
@@ -88,9 +88,7 @@ jobs:
         run: python3 scripts/generate-third-party.py --verify-release --scope desktop
       - name: Build release
         run: |
-          features=()
-          if [ "$ATLAS_EDITION" = free ]; then features=(--features free); fi
-          cargo build --release --locked -p atlas -p atlas-search-service -p atlas-cloud-extension -p atlas-icon-extension "${features[@]}"
+          cargo build --release --locked -p atlas -p atlas-search-service -p atlas-cloud-extension -p atlas-icon-extension
       - name: Check ELF portability
         run: |
           target/release/atlas --version

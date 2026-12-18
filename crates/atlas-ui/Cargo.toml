@@ -33,10 +33,10 @@ rust-i18n.workspace = true
 
 # --- gpui (renderer) ----------------------------------------------------------
 # The component fork uses the same vendored CE packages to share entity types.
-gpui = { package = "gpui-ce", git = "https://github.com/gpui-ce/gpui-ce", rev = "175ef66578817bf96b2e26b0cd568dd4f4793529" }
-gpui_platform = { package = "gpui_ce_platform", git = "https://github.com/gpui-ce/gpui-ce", rev = "175ef66578817bf96b2e26b0cd568dd4f4793529", features = ["font-kit", "x11", "wayland"] }
-gpui-component = { git = "https://github.com/longbridge/gpui-component", rev = "b2472cd798422b05e2448d07aaab1550c21155f7" }
-gpui-component-assets = { git = "https://github.com/longbridge/gpui-component", rev = "b2472cd798422b05e2448d07aaab1550c21155f7" }
+gpui = { package = "gpui-ce", git = "file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce", rev = "bd3e40834f71ec0c4b4590e979e96a71a17e508b" }
+gpui_platform = { package = "gpui_ce_platform", git = "file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce", rev = "bd3e40834f71ec0c4b4590e979e96a71a17e508b", features = ["font-kit", "x11", "wayland"] }
+gpui-component = { git = "file:///space/github/devshell/atlas-filemanager/vendor/gpui-component-fork", rev = "1a4a73de72eaf66dd706fad81d2cacec38686a6b" }
+gpui-component-assets = { git = "file:///space/github/devshell/atlas-filemanager/vendor/gpui-component-fork", rev = "1a4a73de72eaf66dd706fad81d2cacec38686a6b" }
 
 tokio.workspace = true
 flume.workspace = true

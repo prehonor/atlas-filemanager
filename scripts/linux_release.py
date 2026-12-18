@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tarfile
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -16,6 +17,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 APP_ID = "io.github.neondeex.atlas-filemanager"
 VERSION_RE = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z.-]+))?")
+COMPANION_NAMES = ("atlas-search-service", "atlas-cloud-extension", "atlas-icon-extension")
 
 
 def validate_version(version):
@@ -177,6 +179,58 @@ def split_debug_info(binaries, data_dir):
     return stripped
 
 
+def tarball(version, repo, binary, output, data_dir):
+    """Build only the .tar.gz — no nfpm, no linuxdeploy, no rsvg-convert.
+
+    Dependencies: objcopy + readelf (binutils), Python 3.10+.
+    The packaged icon comes straight from packaging/icons/atlas.png (already 512×512).
+    Companion binaries are optional; missing ones print a warning and are skipped.
+    """
+    if output.exists() and any(output.iterdir()):
+        raise ValueError("Package output must be empty; use a fresh --output directory")
+    info = metadata(version, repo, data_dir)
+    companions = [binary.parent / name for name in COMPANION_NAMES]
+    present = [c for c in companions if c.is_file()]
+    missing = [c.name for c in companions if not c.is_file()]
+    if missing:
+        print(f"warning: skipping missing companions: {', '.join(missing)}", file=sys.stderr)
+    binaries = [binary, *present]
+    stripped = split_debug_info(binaries, data_dir)
+    name = f"atlas-{version}-linux-x86_64"
+    stage = data_dir / name
+    if stage.exists():
+        shutil.rmtree(stage)
+    icon_src = ROOT / "packaging/icons/atlas.png"
+    if not icon_src.is_file():
+        raise FileNotFoundError(f"Missing icon: {icon_src}")
+    destinations = {
+        stripped[0]: "bin/atlas",
+        ROOT / "packaging/linux/atlas.desktop": "share/applications/atlas.desktop",
+        icon_src: "share/icons/hicolor/512x512/apps/atlas.png",
+        data_dir / f"{APP_ID}.metainfo.xml": f"share/metainfo/{APP_ID}.metainfo.xml",
+        ROOT / "CHANGELOG.md": "share/doc/atlas/CHANGELOG.md",
+        ROOT / "LICENSE": "share/licenses/atlas/LICENSE",
+        ROOT / "legal/THIRD-PARTY-NOTICES.txt": "share/doc/atlas/THIRD-PARTY-NOTICES.txt",
+        data_dir / "SOURCE-CODE.txt": "share/doc/atlas/SOURCE-CODE.txt",
+    }
+    for companion, src in zip(present, stripped[1:]):
+        destinations[src] = f"bin/{companion.name}"
+    for source, relative in destinations.items():
+        destination = stage / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, destination)
+    output.mkdir(parents=True, exist_ok=True)
+    tarball_path = output / (name + ".tar.gz")
+    with tarfile.open(tarball_path, "w:gz") as archive:
+        archive.add(stage, arcname=name)
+    shutil.copy2(data_dir / "release-notes.md", output / "release-notes.md")
+    manifest = dict(info, arch="x86_64", assets={p.name: dict(sha256=sha256(p), size=p.stat().st_size) for p in output.iterdir() if p.is_file()})
+    (output / "atlas-linux.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    write_checksums(output)
+    size = tarball_path.stat().st_size / 1024 / 1024
+    print(f"built {tarball_path} ({size:.1f} MB)")
+
+
 def packages(version, repo, binary, output, tool_dir, data_dir):
     if output.exists() and any(output.iterdir()):
         raise ValueError("Package output must be empty; use a fresh --output directory")
@@ -294,20 +348,23 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     tool_parser = commands.add_parser("tools")
     tool_parser.add_argument("--output", type=Path, default=ROOT / "target/linux-tools")
-    for command in ["metadata", "packages"]:
+    for command in ("metadata", "tarball", "packages"):
         sub = commands.add_parser(command)
         sub.add_argument("--version", required=True)
         sub.add_argument("--repository", default=os.environ.get("GITHUB_REPOSITORY", "neondeex/atlas-filemanager"))
         sub.add_argument("--data-dir", type=Path, default=ROOT / "target/linux-release")
-        if command == "packages":
+        if command in ("tarball", "packages"):
             sub.add_argument("--binary", type=Path, default=ROOT / "target/release/atlas")
             sub.add_argument("--output", type=Path, default=ROOT / "target/linux-dist")
+        if command == "packages":
             sub.add_argument("--tool-dir", type=Path, default=ROOT / "target/linux-tools")
     args = parser.parse_args()
     if args.command == "tools":
         tools(args.output.resolve())
     elif args.command == "metadata":
         metadata(args.version, args.repository, args.data_dir.resolve())
+    elif args.command == "tarball":
+        tarball(args.version, args.repository, args.binary.resolve(), args.output.resolve(), args.data_dir.resolve())
     else:
         packages(args.version, args.repository, args.binary.resolve(), args.output.resolve(), args.tool_dir.resolve(), args.data_dir.resolve())
 

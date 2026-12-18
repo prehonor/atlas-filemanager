@@ -8,10 +8,10 @@ on:
         required: true
         default: '0.1.5'
       edition:
-        description: Edition for all platforms (free for the Store baseline)
+        description: Edition for all platforms (full is now the only supported build)
         type: choice
-        options: [full, free]
-        default: free
+        options: [full]
+        default: full
       platform:
         description: Platforms to package
         type: choice

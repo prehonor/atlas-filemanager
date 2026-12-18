@@ -3486,6 +3486,7 @@ dependencies = [
 [[package]]
 name = "gpui-ce"
 version = "0.2.2"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce?rev=bd3e40834f71ec0c4b4590e979e96a71a17e508b#bd3e40834f71ec0c4b4590e979e96a71a17e508b"
 dependencies = [
  "accesskit",
  "anyhow",
@@ -3559,6 +3560,7 @@ dependencies = [
 [[package]]
 name = "gpui-component"
 version = "0.5.2"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-component-fork?rev=1a4a73de72eaf66dd706fad81d2cacec38686a6b#1a4a73de72eaf66dd706fad81d2cacec38686a6b"
 dependencies = [
  "aho-corasick",
  "anyhow",
@@ -3603,6 +3605,7 @@ dependencies = [
 [[package]]
 name = "gpui-component-assets"
 version = "0.5.1"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-component-fork?rev=1a4a73de72eaf66dd706fad81d2cacec38686a6b#1a4a73de72eaf66dd706fad81d2cacec38686a6b"
 dependencies = [
  "anyhow",
  "gpui-ce",
@@ -3616,6 +3619,7 @@ dependencies = [
 [[package]]
 name = "gpui-component-macros"
 version = "0.5.1"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-component-fork?rev=1a4a73de72eaf66dd706fad81d2cacec38686a6b#1a4a73de72eaf66dd706fad81d2cacec38686a6b"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3625,6 +3629,7 @@ dependencies = [
 [[package]]
 name = "gpui_ce_apple"
 version = "0.1.0"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce?rev=bd3e40834f71ec0c4b4590e979e96a71a17e508b#bd3e40834f71ec0c4b4590e979e96a71a17e508b"
 dependencies = [
  "anyhow",
  "block",
@@ -3650,6 +3655,7 @@ dependencies = [
 [[package]]
 name = "gpui_ce_collections"
 version = "0.2.2"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce?rev=bd3e40834f71ec0c4b4590e979e96a71a17e508b#bd3e40834f71ec0c4b4590e979e96a71a17e508b"
 dependencies = [
  "gpui_ce_util",
  "indexmap",
@@ -3659,6 +3665,7 @@ dependencies = [
 [[package]]
 name = "gpui_ce_derive_refineable"
 version = "0.2.2"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce?rev=bd3e40834f71ec0c4b4590e979e96a71a17e508b#bd3e40834f71ec0c4b4590e979e96a71a17e508b"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3668,6 +3675,7 @@ dependencies = [
 [[package]]
 name = "gpui_ce_linux"
 version = "0.1.0"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce?rev=bd3e40834f71ec0c4b4590e979e96a71a17e508b#bd3e40834f71ec0c4b4590e979e96a71a17e508b"
 dependencies = [
  "accesskit",
  "accesskit_unix",
@@ -3714,6 +3722,7 @@ dependencies = [
 [[package]]
 name = "gpui_ce_macos"
 version = "0.1.0"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce?rev=bd3e40834f71ec0c4b4590e979e96a71a17e508b#bd3e40834f71ec0c4b4590e979e96a71a17e508b"
 dependencies = [
  "accesskit",
  "accesskit_macos",
@@ -3763,6 +3772,7 @@ dependencies = [
 [[package]]
 name = "gpui_ce_macros"
 version = "0.1.0"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce?rev=bd3e40834f71ec0c4b4590e979e96a71a17e508b#bd3e40834f71ec0c4b4590e979e96a71a17e508b"
 dependencies = [
  "heck",
  "proc-macro2",
@@ -3773,6 +3783,7 @@ dependencies = [
 [[package]]
 name = "gpui_ce_media"
 version = "0.2.2"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce?rev=bd3e40834f71ec0c4b4590e979e96a71a17e508b#bd3e40834f71ec0c4b4590e979e96a71a17e508b"
 dependencies = [
  "anyhow",
  "bindgen",
@@ -3786,6 +3797,7 @@ dependencies = [
 [[package]]
 name = "gpui_ce_platform"
 version = "0.1.0"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce?rev=bd3e40834f71ec0c4b4590e979e96a71a17e508b#bd3e40834f71ec0c4b4590e979e96a71a17e508b"
 dependencies = [
  "console_error_panic_hook",
  "gpui-ce",
@@ -3799,6 +3811,7 @@ dependencies = [
 [[package]]
 name = "gpui_ce_refineable"
 version = "0.2.2"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce?rev=bd3e40834f71ec0c4b4590e979e96a71a17e508b#bd3e40834f71ec0c4b4590e979e96a71a17e508b"
 dependencies = [
  "gpui_ce_derive_refineable",
 ]
@@ -3806,6 +3819,7 @@ dependencies = [
 [[package]]
 name = "gpui_ce_render"
 version = "0.1.0"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce?rev=bd3e40834f71ec0c4b4590e979e96a71a17e508b#bd3e40834f71ec0c4b4590e979e96a71a17e508b"
 dependencies = [
  "gpui-ce",
  "naga 24.0.0",
@@ -3817,6 +3831,7 @@ dependencies = [
 [[package]]
 name = "gpui_ce_scheduler"
 version = "0.2.2"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce?rev=bd3e40834f71ec0c4b4590e979e96a71a17e508b#bd3e40834f71ec0c4b4590e979e96a71a17e508b"
 dependencies = [
  "async-task",
  "backtrace",
@@ -3831,6 +3846,7 @@ dependencies = [
 [[package]]
 name = "gpui_ce_shared_string"
 version = "0.1.0"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce?rev=bd3e40834f71ec0c4b4590e979e96a71a17e508b#bd3e40834f71ec0c4b4590e979e96a71a17e508b"
 dependencies = [
  "schemars",
  "serde",
@@ -3840,6 +3856,7 @@ dependencies = [
 [[package]]
 name = "gpui_ce_sum_tree"
 version = "0.2.2"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce?rev=bd3e40834f71ec0c4b4590e979e96a71a17e508b#bd3e40834f71ec0c4b4590e979e96a71a17e508b"
 dependencies = [
  "heapless",
  "log",
@@ -3850,6 +3867,7 @@ dependencies = [
 [[package]]
 name = "gpui_ce_util"
 version = "0.2.6"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce?rev=bd3e40834f71ec0c4b4590e979e96a71a17e508b#bd3e40834f71ec0c4b4590e979e96a71a17e508b"
 dependencies = [
  "anyhow",
  "log",
@@ -3859,6 +3877,7 @@ dependencies = [
 [[package]]
 name = "gpui_ce_web"
 version = "0.1.0"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce?rev=bd3e40834f71ec0c4b4590e979e96a71a17e508b#bd3e40834f71ec0c4b4590e979e96a71a17e508b"
 dependencies = [
  "anyhow",
  "console_error_panic_hook",
@@ -3881,6 +3900,7 @@ dependencies = [
 [[package]]
 name = "gpui_ce_wgpu"
 version = "0.1.0"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce?rev=bd3e40834f71ec0c4b4590e979e96a71a17e508b#bd3e40834f71ec0c4b4590e979e96a71a17e508b"
 dependencies = [
  "anyhow",
  "core-foundation 0.10.0",
@@ -3919,6 +3939,7 @@ dependencies = [
 [[package]]
 name = "gpui_ce_windows"
 version = "0.1.0"
+source = "git+file:///space/github/devshell/atlas-filemanager/vendor/gpui-ce?rev=bd3e40834f71ec0c4b4590e979e96a71a17e508b#bd3e40834f71ec0c4b4590e979e96a71a17e508b"
 dependencies = [
  "accesskit",
  "accesskit_windows",
@@ -11485,3 +11506,31 @@ dependencies = [
  "syn",
  "winnow 1.0.3",
 ]
+
+[[patch.unused]]
+name = "gpui-ce"
+version = "0.2.2"
+
+[[patch.unused]]
+name = "gpui-component"
+version = "0.5.2"
+
+[[patch.unused]]
+name = "gpui-component-assets"
+version = "0.5.1"
+
+[[patch.unused]]
+name = "gpui-component-macros"
+version = "0.5.1"
+
+[[patch.unused]]
+name = "gpui_ce_macros"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "gpui_ce_platform"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "gpui_ce_web"
+version = "0.1.0"
