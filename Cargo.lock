@@ -564,7 +564,7 @@ dependencies = [
 
 [[package]]
 name = "atlas"
-version = "0.1.0"
+version = "0.3.1"
 dependencies = [
  "atlas-ui",
  "atlas-win-space",
@@ -576,7 +576,7 @@ dependencies = [
 
 [[package]]
 name = "atlas-cloud-extension"
-version = "0.1.0"
+version = "0.3.1"
 dependencies = [
  "anyhow",
  "atlas-core",
@@ -588,7 +588,7 @@ dependencies = [
 
 [[package]]
 name = "atlas-core"
-version = "0.1.0"
+version = "0.3.1"
 dependencies = [
  "anyhow",
  "argon2",
@@ -654,7 +654,7 @@ dependencies = [
 
 [[package]]
 name = "atlas-icon-extension"
-version = "0.1.0"
+version = "0.3.1"
 dependencies = [
  "anyhow",
  "atlas-model",
@@ -666,7 +666,7 @@ dependencies = [
 
 [[package]]
 name = "atlas-model"
-version = "0.1.0"
+version = "0.3.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -680,7 +680,7 @@ dependencies = [
 
 [[package]]
 name = "atlas-publisher"
-version = "0.1.0"
+version = "0.3.1"
 dependencies = [
  "anyhow",
  "aws-config",
@@ -700,7 +700,7 @@ dependencies = [
 
 [[package]]
 name = "atlas-search-service"
-version = "0.1.0"
+version = "0.3.1"
 dependencies = [
  "anyhow",
  "atlas-core",
@@ -718,7 +718,7 @@ dependencies = [
 
 [[package]]
 name = "atlas-ui"
-version = "0.1.0"
+version = "0.3.1"
 dependencies = [
  "anyhow",
  "arboard",
@@ -754,7 +754,7 @@ dependencies = [
 
 [[package]]
 name = "atlas-win-space"
-version = "0.1.0"
+version = "0.3.1"
 dependencies = [
  "atlas-model",
  "windows 0.61.3",
