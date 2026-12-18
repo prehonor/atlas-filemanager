@@ -608,6 +608,7 @@ impl Render for App {
                     backdrop_tint(cx.theme().secondary, 0.10)
                 };
                 let collapsed = self.state.settings.sidebar_collapsed;
+                let my_entity = cx.entity();
                 let rail_drag_target = (collapsed && !peek).then(|| {
                     crate::ui::drag_hover::drag_hover_recorder(
                         crate::ui::drag_hover::DragHoverId::Sidebar("rail-peek".into()),
@@ -615,7 +616,7 @@ impl Render for App {
                         crate::ui::drag_hover::DragHoverCommand::Process(Action::SetSidebarPeek(
                             true,
                         )),
-                        &cx.entity(),
+                        &my_entity,
                     )
                 });
                 let shell = div()

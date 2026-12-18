@@ -883,7 +883,7 @@ impl App {
                 && self.goto_service_inflight.as_deref() != Some(trimmed)
                 && self.goto_service_failed.as_deref() != Some(trimmed)
             {
-                let gen = self
+                let gen_val = self
                     .goto_service_generation
                     .fetch_add(1, std::sync::atomic::Ordering::SeqCst)
                     + 1;
@@ -893,14 +893,14 @@ impl App {
                 let gen_arc = self.goto_service_generation.clone();
                 self.rt.spawn(async move {
                     let mut req = atlas_core::search::SearchQuery::text(&query_str);
-                    req.generation = gen;
+                    req.generation = gen_val;
                     req.limit = GOTO_SECTION_LIMIT;
                     req.interactive = true;
                     let request_generation = gen_arc.clone();
                     let response = tokio::task::spawn_blocking(move || {
                         // Check again when the blocking worker starts so
                         // superseded keystrokes never queue service I/O.
-                        if request_generation.load(std::sync::atomic::Ordering::SeqCst) != gen {
+                        if request_generation.load(std::sync::atomic::Ordering::SeqCst) != gen_val {
                             return Err(std::io::Error::other("superseded goto query"));
                         }
                         let backend = atlas_core::search::WindowsServiceBackend::new();
@@ -910,7 +910,7 @@ impl App {
                         let folders = backend.request(
                             &atlas_core::search::ServiceRequest::Search(request.clone()),
                         )?;
-                        if request_generation.load(std::sync::atomic::Ordering::SeqCst) != gen {
+                        if request_generation.load(std::sync::atomic::Ordering::SeqCst) != gen_val {
                             return Err(std::io::Error::other("superseded goto query"));
                         }
                         request.filters.categories = vec![atlas_core::search::SearchCategory::File];
@@ -949,13 +949,13 @@ impl App {
                         }
                     })
                     .await;
-                    if gen_arc.load(std::sync::atomic::Ordering::SeqCst) != gen {
+                    if gen_arc.load(std::sync::atomic::Ordering::SeqCst) != gen_val {
                         return;
                     }
                     match response {
                         Ok(Ok((results, complete))) => {
                             let _ = tx.send(atlas_model::app_state::BgResult::GotoServiceResults {
-                                gen,
+                                r#gen: gen_val,
                                 query: query_str.clone(),
                                 results,
                                 complete,
@@ -963,7 +963,7 @@ impl App {
                         }
                         _ => {
                             let _ = tx.send(atlas_model::app_state::BgResult::GotoServiceFailed {
-                                gen,
+                                r#gen: gen_val,
                                 query: query_str,
                             });
                         }

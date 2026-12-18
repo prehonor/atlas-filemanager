@@ -1694,17 +1694,17 @@ impl App {
             .unwrap_or_else(|| dirs::home_dir().unwrap_or_default());
         let cancel = Arc::new(AtomicBool::new(false));
         self.content_cancel = Some(cancel.clone());
-        let gen = self.content_gen;
+        let gen_val = self.content_gen;
         let tx = self.tx.clone();
         cx.spawn(async move |this, cx| {
             smol::Timer::after(Duration::from_millis(150)).await;
             let _ = this.update(cx, |app, _| {
-                if app.content_gen != gen {
+                if app.content_gen != gen_val {
                     return;
                 }
                 atlas_core::search::content::search_content(root, query, cancel, move |path| {
                     let _ = tx.send(BgResult::ContentResults {
-                        gen,
+                        r#gen: gen_val,
                         paths: vec![path],
                     });
                 });

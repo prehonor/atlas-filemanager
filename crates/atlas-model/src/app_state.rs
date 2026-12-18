@@ -146,19 +146,19 @@ pub enum BgResult {
     },
     SearchInPlaceResults {
         tab: TabId,
-        gen: u64,
+        r#gen: u64,
         entries: Vec<FileEntry>,
     },
     SearchInPlaceError {
         tab: TabId,
-        gen: u64,
+        r#gen: u64,
         error: String,
     },
     /// Fuzzy-filtering a large already-listed folder runs off the UI thread.
     /// `gen` drops results from a query the user has already extended/replaced.
     FolderFilterResults {
         tab: TabId,
-        gen: u64,
+        r#gen: u64,
         query: String,
         visible: Vec<usize>,
         counts: crate::tab::VisibleCounts,
@@ -238,17 +238,17 @@ pub enum BgResult {
     /// A batch of files whose contents matched the goto bar's content search. `gen`
     /// tags the search generation so stale batches (from an older query) are dropped.
     ContentResults {
-        gen: u64,
+        r#gen: u64,
         paths: Vec<PathBuf>,
     },
     GotoServiceResults {
-        gen: u64,
+        r#gen: u64,
         query: String,
         results: Vec<(PathBuf, bool)>,
         complete: bool,
     },
     GotoServiceFailed {
-        gen: u64,
+        r#gen: u64,
         query: String,
     },
     ExtCommandDone {

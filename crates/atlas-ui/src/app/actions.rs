@@ -2269,7 +2269,7 @@ impl App {
                 );
                 let _ = tx.send(atlas_model::app_state::BgResult::FolderFilterResults {
                     tab: tile,
-                    gen: generation,
+                    r#gen: generation,
                     query,
                     visible,
                     counts,
@@ -2306,14 +2306,14 @@ impl App {
                 Ok(entries) => {
                     let _ = tx.send(atlas_model::app_state::BgResult::SearchInPlaceResults {
                         tab: tile,
-                        gen: generation,
+                        r#gen: generation,
                         entries,
                     });
                 }
                 Err(err) => {
                     let _ = tx.send(atlas_model::app_state::BgResult::SearchInPlaceError {
                         tab: tile,
-                        gen: generation,
+                        r#gen: generation,
                         error: err.to_string(),
                     });
                 }

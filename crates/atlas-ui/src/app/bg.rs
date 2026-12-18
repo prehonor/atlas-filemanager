@@ -1486,9 +1486,9 @@ impl App {
                     info.notify_panes.extend(tabs);
                 }
 
-                BgResult::SearchInPlaceResults { tab, gen, entries } => {
+                BgResult::SearchInPlaceResults { tab, r#gen: gen_val, entries } => {
                     if let Some(ts) = self.state.tab_states.get_mut(&tab) {
-                        if ts.search.generation == gen
+                        if ts.search.generation == gen_val
                             && ts.search.active
                             && ts.search.recursive
                             && ts.search.is_filtering()
@@ -1503,9 +1503,9 @@ impl App {
                     }
                     info.notify_panes.push(tab);
                 }
-                BgResult::SearchInPlaceError { tab, gen, error } => {
+                BgResult::SearchInPlaceError { tab, r#gen: gen_val, error } => {
                     if let Some(ts) = self.state.tab_states.get_mut(&tab) {
-                        if ts.search.generation == gen && ts.search.active {
+                        if ts.search.generation == gen_val && ts.search.active {
                             ts.search.status = atlas_model::tab::SearchStatus::Error;
                             ts.search.error = Some(error);
                         }
@@ -1514,13 +1514,13 @@ impl App {
                 }
                 BgResult::FolderFilterResults {
                     tab,
-                    gen,
+                    r#gen: gen_val,
                     query,
                     visible,
                     counts,
                 } => {
                     if let Some(ts) = self.state.tab_states.get_mut(&tab) {
-                        if ts.search.generation == gen
+                        if ts.search.generation == gen_val
                             && ts.search.active
                             && !ts.search.recursive
                             && ts.search.query.trim() == query
@@ -1791,19 +1791,19 @@ impl App {
                     self.populate_tag_tabs(tag, paths);
                     info.notify_all = true;
                 }
-                BgResult::ContentResults { gen, mut paths } => {
+                BgResult::ContentResults { r#gen: gen_val, mut paths } => {
                     // Drop stale batches from a superseded query generation.
-                    if gen == self.content_gen {
+                    if gen_val == self.content_gen {
                         self.content_results.append(&mut paths);
                     }
                 }
                 BgResult::GotoServiceResults {
-                    gen,
+                    r#gen: gen_val,
                     query,
                     results,
                     complete,
                 } => {
-                    if gen
+                    if gen_val
                         == self
                             .goto_service_generation
                             .load(std::sync::atomic::Ordering::SeqCst)
@@ -1825,8 +1825,8 @@ impl App {
                         info.changed = true;
                     }
                 }
-                BgResult::GotoServiceFailed { gen, query } => {
-                    if gen
+                BgResult::GotoServiceFailed { r#gen: gen_val, query } => {
+                    if gen_val
                         == self
                             .goto_service_generation
                             .load(std::sync::atomic::Ordering::SeqCst)
