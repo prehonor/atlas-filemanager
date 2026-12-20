@@ -24,22 +24,17 @@
           CARGO_PROFILE_RELEASE_LTO = "off";
           CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16";
         };
-        default = atlas;
+        default = atlas-binary;
       });
 
       devShells = forAll (pkgs: {
         default =
           let
-            atlas = self.packages.${pkgs.stdenv.hostPlatform.system}.atlas;
+            binary = self.packages.${pkgs.stdenv.hostPlatform.system}.atlas-binary;
           in
           pkgs.mkShell {
-            inputsFrom = [ atlas ];
-            packages = [
-              # pkgs.clippy
-              # pkgs.rustfmt
-              # pkgs.rust-analyzer
-            ];
-            LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath atlas.runtimeLibs;
+            inputsFrom = [ binary ];
+            LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath binary.runtimeLibs;
           };
       });
 
