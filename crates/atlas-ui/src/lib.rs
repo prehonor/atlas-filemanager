@@ -61,9 +61,22 @@ pub(crate) mod shell_thumb;
 pub mod ui;
 pub(crate) mod ui_wake;
 
-use gpui::{px, size, App as GpuiApp, AppContext as _, KeyBinding, WindowBounds, WindowOptions};
+use gpui::{
+    point, px, size, App as GpuiApp, AppContext as _, Bounds, KeyBinding, Window, WindowBounds,
+    WindowOptions,
+};
 use gpui_component::{Root, ThemeRegistry, TitleBar};
 use std::time::Instant;
+
+fn window_state_from(window: &Window) -> atlas_model::layout_tree::WindowState {
+    let bounds = window.bounds();
+    atlas_model::layout_tree::WindowState {
+        width: bounds.size.width.round().to_f64() as u32,
+        height: bounds.size.height.round().to_f64() as u32,
+        x: bounds.origin.x.round().to_f64() as i32,
+        y: bounds.origin.y.round().to_f64() as i32,
+    }
+}
 
 gpui::actions!(
     atlas,
@@ -568,7 +581,24 @@ fn open_atlas_window(
                 None
             }
         },
-        window_bounds: Some(WindowBounds::centered(size(px(1280.), px(800.)), cx)),
+        window_bounds: {
+            let w = preloaded
+                .as_ref()
+                .and_then(|p| p.restored_tree.as_ref().and_then(|t| t.window));
+            tracing::info!(?w, "window_options: restored_tree.window");
+            w.filter(|ws| ws.width > 0 && ws.height > 0)
+                .map(|ws| {
+                    tracing::info!(?ws, "window_options: using saved geometry");
+                    WindowBounds::Windowed(Bounds {
+                        origin: point(px(ws.x as f32), px(ws.y as f32)),
+                        size: size(px(ws.width as f32), px(ws.height as f32)),
+                    })
+                })
+                .or_else(|| {
+                    tracing::info!("window_options: falling back to centered default");
+                    Some(WindowBounds::centered(size(px(1280.), px(800.)), cx))
+                })
+        },
         window_min_size: Some(size(px(900.), px(560.))),
         app_id: Some("atlas".to_string()),
         ..Default::default()
@@ -668,14 +698,14 @@ fn open_atlas_window(
         // about to quit, gated by the user's autosave-session setting.
         let weak_app = view.downgrade();
         let closing_app = view.downgrade();
-        window.on_window_should_close(cx, move |_, cx| {
+        window.on_window_should_close(cx, move |window, cx| {
             let allowed = closing_app
                 .update(cx, |app, cx| {
                     let allowed = app.close_native_vault(false);
                     // The title-bar close destroys the window (and this
                     // view) before `on_app_quit` runs, so persist here.
                     if allowed {
-                        app.save_on_quit();
+                        app.save_on_quit(Some(window_state_from(window)));
                     }
                     cx.notify();
                     allowed
@@ -708,7 +738,17 @@ fn open_atlas_window(
             if std::env::var_os("ATLAS_PREVIEW_LAB").is_some() {
                 return std::future::ready(());
             }
-            weak_app.update(cx, |app, _cx| app.save_on_quit()).ok();
+            let window_state = cx
+                .windows()
+                .into_iter()
+                .next()
+                .and_then(|handle| {
+                    cx.update_window(handle, |_, window, _| window_state_from(window))
+                        .ok()
+                });
+            weak_app
+                .update(cx, |app, _cx| app.save_on_quit(window_state))
+                .ok();
             // OS end-session exits the process from inside gpui, so this,
             // not the end of `main`, is the last orderly point.
             #[cfg(windows)]
@@ -721,8 +761,17 @@ fn open_atlas_window(
             cx.background_executor()
                 .timer(std::time::Duration::from_secs(60))
                 .await;
+            let window_state = cx.update(|cx| {
+                cx.windows()
+                    .into_iter()
+                    .next()
+                    .and_then(|handle| {
+                        cx.update_window(handle, |_, window, _| window_state_from(window))
+                            .ok()
+                    })
+            });
             if checkpoint_app
-                .update(cx, |app, _| app.autosave_checkpoint())
+                .update(cx, move |app, _| app.autosave_checkpoint(window_state))
                 .is_err()
             {
                 break;

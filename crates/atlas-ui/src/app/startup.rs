@@ -700,7 +700,18 @@ impl App {
                         } else if app.close_window_requested {
                             app.close_window_requested = false;
                             if app.close_native_vault(false) {
-                                app.save_on_quit();
+                                let window_state = cx
+                                    .update_window(window_handle, |_, window, _| {
+                                        let b = window.bounds();
+                                        atlas_model::layout_tree::WindowState {
+                                            width: b.size.width.round().to_f64() as u32,
+                                            height: b.size.height.round().to_f64() as u32,
+                                            x: b.origin.x.round().to_f64() as i32,
+                                            y: b.origin.y.round().to_f64() as i32,
+                                        }
+                                    })
+                                    .ok();
+                                app.save_on_quit(window_state);
                                 let _ = cx.update_window(window_handle, |_, window, _| {
                                     window.remove_window()
                                 });

@@ -172,6 +172,19 @@ impl<Pane> Tiles<Pane> {
 pub struct Tree<Pane> {
     pub root: Option<TileId>,
     pub tiles: Tiles<Pane>,
+    /// Last window geometry so the user's size/position is restored on next launch.
+    #[serde(default)]
+    pub window: Option<WindowState>,
+}
+
+/// Serializable window geometry. Kept tiny (no GPUI types) so `atlas-model` stays
+/// framework-agnostic — the UI layer converts this to `gpui::Bounds<Pixels>`.
+#[derive(Debug, Clone, Copy, Default, serde::Serialize, serde::Deserialize)]
+pub struct WindowState {
+    pub width: u32,
+    pub height: u32,
+    pub x: i32,
+    pub y: i32,
 }
 
 impl<Pane> Tree<Pane> {
@@ -308,6 +321,7 @@ impl<Pane> Tree<Pane> {
         Self {
             root: None,
             tiles: Tiles::default(),
+            window: None,
         }
     }
 

@@ -1,10 +1,10 @@
 use atlas_model::clamp::ClampLenient;
-use atlas_model::layout_tree::{Container, Tile, TileId};
+use atlas_model::layout_tree::{Container, Tile, TileId, WindowState};
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use gpui::{AppContext as _, ColorExt as _, Entity, FocusHandle, UniformListScrollHandle};
+use gpui::{AppContext as _, ColorExt as _, Entity, FocusHandle, UniformListScrollHandle, Window};
 use gpui_component::input::InputState;
 
 use atlas_core::search::nucleo_pool::NucleoPool;
@@ -2316,11 +2316,13 @@ impl App {
         atlas_core::util::config::save_cloud_remotes(&self.state.cloud.remotes);
     }
 
-    /// Periodic crash-safety checkpoint. Quit-time autosave alone loses the
-    /// whole session when the process dies. Skipped while panes animate closed
-    /// (they would persist as ghosts) and while a vault is open (quit closes it
-    /// before saving, so its paths never reach the session file).
-    pub fn autosave_checkpoint(&mut self) {
+    fn capture_window_bounds(&mut self, window_state: Option<WindowState>) {
+        if let Some(ws) = window_state {
+            self.state.pane_tree.window = Some(ws);
+        }
+    }
+
+    pub fn autosave_checkpoint(&mut self, window_state: Option<WindowState>) {
         if !self.state.settings.autosave_session
             || self.close_after_tab_transfer
             || self.vault.is_some()
@@ -2329,23 +2331,17 @@ impl App {
         {
             return;
         }
+        self.capture_window_bounds(window_state);
         self.save();
     }
 
-    /// Called when the window is about to close. Persists everything only if
-    /// autosave is on; a disabled toggle means the user wants the last manual/
-    /// theme-triggered save to stick instead of silently overwriting it on exit.
-    pub fn save_on_quit(&mut self) {
+    pub fn save_on_quit(&mut self, window_state: Option<WindowState>) {
         self.close_native_vault(true);
         self.vault = None;
-        // The receiving process owns the transferred session. The acknowledged
-        // source must not overwrite it while its last window is being closed.
         if self.close_after_tab_transfer {
             return;
         }
         if self.state.settings.autosave_session {
-            // Flush any panes/tabs that are still in their close-animation so they
-            // don't reappear as ghost panels on the next launch.
             if !self.pane_closing.is_empty() {
                 let pending: Vec<TileId> = self.pane_closing.keys().copied().collect();
                 self.pane_closing.clear();
@@ -2356,6 +2352,7 @@ impl App {
                 self.tab_closing.clear();
                 self.remove_panes_from_tree(&pending);
             }
+            self.capture_window_bounds(window_state);
             self.save();
         }
     }
