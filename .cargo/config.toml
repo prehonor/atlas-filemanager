@@ -1,7 +1,12 @@
+[env]
+RUSTC_BOOTSTRAP = "1"
+SCCACHE_DIR = "/space/.sccache"
+SCCACHE_CACHE_SIZE = "20G"
+
 [build]
 # sccache is installed on this Windows machine. It caches Rust compile outputs
 # across clean builds, branch switches, and dependency rebuilds.
-# rustc-wrapper = "sccache"
+rustc-wrapper = "sccache"
 
 # Free speed-ups applied to every profile (dev + release).
 #   target-cpu=native  — enable AVX2/FMA/AVX-512 etc. supported by this CPU
@@ -10,7 +15,7 @@
 rustflags = [
     "-C", "target-cpu=native",
     "-C", "link-arg=-fuse-ld=lld",
-    "-Z", "merge-functions",
+    "-Z", "merge-functions=aliases",
 ]
 
 [target.x86_64-pc-windows-msvc]
