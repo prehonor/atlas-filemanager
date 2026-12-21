@@ -28,14 +28,27 @@
       });
 
       devShells = forAll (pkgs: {
-        default =
-          let
-            binary = self.packages.${pkgs.stdenv.hostPlatform.system}.atlas-binary;
-          in
-          pkgs.mkShell {
-            inputsFrom = [ binary ];
-            LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath binary.runtimeLibs;
-          };
+        default = pkgs.mkShell {
+          # No rustPlatform — bring your own nightly toolchain via rust-toolchain.toml.
+          # These are the system libs the Rust build.rs scripts need (pkg-config + headers).
+          nativeBuildInputs = with pkgs; [
+            pkg-config
+          ];
+          buildInputs = with pkgs; [
+            fontconfig
+            freetype
+            openssl
+            sqlite
+            zstd
+            libGL
+            libxkbcommon
+            vulkan-loader
+            wayland
+            libx11
+            libxcb
+            xkeyboard-config
+          ];
+        };
       });
 
       formatter = forAll (pkgs: pkgs.nixfmt);
