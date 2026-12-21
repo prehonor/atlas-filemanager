@@ -260,3 +260,17 @@ Bug reports, translations and pull requests are welcome.
 Atlas is licensed under the **[GNU AGPL v3.0 or later](LICENSE)**. Third-party components retain their own licenses; see [NOTICE](NOTICE) and [`legal/THIRD-PARTY-NOTICES.txt`](legal/THIRD-PARTY-NOTICES.txt).
 
 The Atlas name and logo are not covered by the AGPL license.
+
+# 发布 Linux 二进制包
+## 1. 编出所有 bin
+cargo build --release \
+  --package=atlas \
+  --package=atlas-search-service \
+  --package=atlas-cloud-extension \
+  --package=atlas-icon-extension
+
+## 2. 打 tarball（strip bin + 组装 share + 压缩）
+python3 scripts/linux_release.py tarball --version 0.3.1
+
+## 3. tarball 在 target/linux-dist/
+##    可以直接发 GitHub release，也可以喂给 package-binary.nix
